@@ -8,3 +8,6 @@ next-env.d.ts
 *.zip
 supabase/.temp/
 supabase/.branches/
+
+.vercel
+.env*
