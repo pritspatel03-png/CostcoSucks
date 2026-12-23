@@ -1,8 +1,9 @@
 import { requireRole, getProfile, UserError } from "@/lib/auth";
-import { PROMPT, parseReceipt } from "@/lib/receipt";
+import { MODELS, readWithFallback } from "@/lib/reader";
+import { PROMPT } from "@/lib/receipt";
 import { admin, db } from "@/lib/supabase/server";
 
-export const maxDuration = 60;
+export const maxDuration = 120; // room to work down the model list
 const DAILY_LIMIT = 30; // per person, so one account can't use up the free quota
 
 const fail = (error: string, status: number) => Response.json({ error }, { status });
@@ -37,27 +38,13 @@ export async function POST(req: Request) {
     images.push({ inline_data: { mime_type: "image/jpeg", data: Buffer.from(await data.arrayBuffer()).toString("base64") } });
   }
   const note = images.length > 1 ? "\nThe images are two overlapping parts of ONE receipt. List each line once." : "";
-  const model = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
-
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ parts: [{ text: PROMPT + note }, ...images] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }),
-        signal: AbortSignal.timeout(25_000),
-      });
-      if (!res.ok) {
-        console.error("gemini", res.status);
-        return fail(res.status === 429 ? "The free scan limit is used up for now. Enter the items by hand." : "The reader is unavailable. Enter the items by hand.", 502);
-      }
-      const json = await res.json();
-      const receipt = parseReceipt(json.candidates[0].content.parts[0].text);
-      await sb.from("scan_log").update({ ok: true }).eq("id", log?.id);
-      return Response.json({ receipt });
-    } catch (e) {
-      console.error("scan attempt failed:", e instanceof Error ? e.message : e); // retry once
-    }
+  const own = process.env.GEMINI_MODEL;
+  const result = await readWithFallback([{ text: PROMPT + note }, ...images], key, own ? [...new Set([own, ...MODELS])] : MODELS);
+  if ("receipt" in result) {
+    await sb.from("scan_log").update({ ok: true }).eq("id", log?.id);
+    return Response.json({ receipt: result.receipt });
   }
+  if (result.status === 429) return fail("The free scan limit is used up for now. Enter the items by hand.", 502);
+  if (result.status) return fail("The reader is busy. Try again in a minute, or enter the items by hand.", 502);
   return fail("Couldn't read that receipt. Enter the items by hand.", 422);
 }
