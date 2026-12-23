@@ -9,7 +9,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const { next = "/" } = await searchParams;
   if (await getProfile()) redirect("/");
   return (
-    <Screen title="Who had the rice?" lead="costosucks splits the bill by what each person actually took." aside={<ThemeToggle />} index={false}>
+    <Screen title="Costosucks" lead="costosucks splits the bill by what each person actually took." aside={<ThemeToggle />} index={false}>
       {configured ? <LoginForm next={next} /> : <p>Setup isn&apos;t finished: add the Supabase keys from .env.example, then redeploy.</p>}
       <p className="text-soft">costosucks is invite only. Ask someone in your household to add your email.</p>
     </Screen>

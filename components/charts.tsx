@@ -5,14 +5,14 @@ import { money } from "@/lib/calculations";
 const colors = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)"];
 const tip = { contentStyle: { background: "var(--raise)", border: "1px solid var(--line)", borderRadius: 12, color: "var(--ink)" }, itemStyle: { color: "var(--ink)" }, labelStyle: { color: "var(--soft)" } };
 
-export function Months({ data, currency }: { data: { month: string; cents: number }[]; currency: string }) {
+export function Months({ data, currency, label = "My share" }: { data: { month: string; cents: number }[]; currency: string; label?: string }) {
   const rows = data.map((d) => ({ ...d, label: new Date(`${d.month}-15T12:00:00Z`).toLocaleDateString("en-CA", { month: "short", timeZone: "UTC" }) }));
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={rows} margin={{ left: 0, right: 0, top: 8 }}>
         <XAxis dataKey="label" tick={{ fill: "var(--soft)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--line)" }} />
         <YAxis hide />
-        <Tooltip {...tip} cursor={{ fill: "var(--raise)" }} formatter={(v) => [money(Number(v), currency), "My share"]} />
+        <Tooltip {...tip} cursor={{ fill: "var(--raise)" }} formatter={(v) => [money(Number(v), currency), label]} />
         <Bar dataKey="cents" radius={[8, 8, 0, 0]} isAnimationActive={false}>
           {rows.map((r, i) => <Cell key={r.month} fill={i === rows.length - 1 ? "var(--c1)" : "var(--c2)"} />)}
         </Bar>

@@ -11,7 +11,7 @@ export async function addUser(_: Result, f: FormData) {
   return run(async () => {
     const me = await requireAdmin();
     const message = await createInvite(me, { email: field(f, "email"), name: field(f, "name"), role: "member", groupId: null });
-    revalidatePath("/admin");
+    revalidatePath("/admin", "layout");
     return { ok: message };
   });
 }
@@ -24,7 +24,7 @@ export async function manageInvite(_: Result, f: FormData) {
     let ok = "Invite revoked.";
     if (field(f, "do") === "resend") ok = await createInvite(me, { email: i.email, name: i.name, role: i.role, groupId: i.group_id, groupName: i.groups?.name });
     else must(await sb.from("invites").delete().eq("id", i.id));
-    revalidatePath("/admin");
+    revalidatePath("/admin", "layout");
     return { ok };
   });
 }
@@ -38,7 +38,7 @@ export async function setActive(_: Result, f: FormData) {
     const sb = admin();
     must(await sb.auth.admin.updateUserById(userId, { ban_duration: active ? "none" : "876000h" }));
     must(await sb.from("profiles").update({ active }).eq("id", userId));
-    revalidatePath("/admin");
+    revalidatePath("/admin", "layout");
   });
 }
 
@@ -60,7 +60,7 @@ export async function saveSettings(_: Result, f: FormData) {
     const currency = field(f, "currency").toUpperCase();
     if (!categories.length || !["CAD", "USD", "EUR", "GBP", "INR"].includes(currency)) throw new UserError("Check the currency and categories.");
     must(await admin().from("site_settings").update({ categories, currency, email_enabled: f.has("email_enabled") }).eq("id", true));
-    revalidatePath("/admin");
+    revalidatePath("/admin", "layout");
     return { ok: "Saved. New groups use these." };
   });
 }

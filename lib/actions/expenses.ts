@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireRole, requireUser, UserError } from "../auth";
+import { requireBillRole, requireRole, requireUser, UserError } from "../auth";
 import { balances, money, parseMoney, simplify } from "../calculations";
 import { ledger } from "../data";
 import { buildExpense, type ExpenseInput } from "../expense";
@@ -14,19 +14,19 @@ async function editable(expenseId: string) {
   const me = await requireUser();
   const sb = admin();
   const e = must(await sb.from("expenses").select("*, expense_shares(user_id), expense_payments(user_id)").eq("id", expenseId).is("deleted_at", null).single());
-  const { role } = await requireRole(e.group_id);
+  const { role } = await requireBillRole(e.group_id);
   const involved: string[] = [...e.expense_shares, ...e.expense_payments].map((r: { user_id: string }) => r.user_id);
   if (role === "member" && e.created_by !== me.id && !involved.includes(me.id)) throw new UserError("Only people on this bill or a group admin can change it.");
   return { me, role, expense: e, involved };
 }
 
-export async function saveExpense(input: ExpenseInput): Promise<Result> {
+export async function saveExpense(input: ExpenseInput, fromAdmin = false): Promise<Result> {
   return run(async () => {
     const sb = admin();
     const old = input.id ? await editable(input.id) : null;
     if (old?.expense.settled_locked) throw new UserError("This bill is settled and locked. A group admin can unlock it.");
     const groupId = old ? old.expense.group_id : input.groupId;
-    const { me } = await requireRole(groupId);
+    const { me } = await requireBillRole(groupId);
     const g = must(await sb.from("groups").select("name, currency, archived").eq("id", groupId).single());
     if (g.archived) throw new UserError("This group is archived.");
     const rows = must(await sb.from("group_members").select("user_id").eq("group_id", groupId).eq("status", "active"));
@@ -45,7 +45,7 @@ export async function saveExpense(input: ExpenseInput): Promise<Result> {
       `${me.name} ${input.id ? "changed" : "added"} ${payload.store}`,
       `${payload.store}, ${money(payload.total, g.currency)} in ${g.name}.`);
     revalidatePath("/", "layout");
-    redirect(`/expenses/${id}`);
+    redirect(fromAdmin && me.platform_role === "admin" ? `/admin/bills/${id}?saved=1` : `/expenses/${id}`);
   });
 }
 
@@ -68,7 +68,7 @@ export async function unlockExpense(_: Result, f: FormData) {
     const sb = admin();
     must(await sb.from("expenses").update({ settled_locked: false }).eq("id", expense.id));
     must(await sb.from("activity_log").insert({ group_id: expense.group_id, actor_id: me.id, action: "unlocked", entity: "expense", entity_id: expense.id, detail_json: { store: expense.store } }));
-    revalidatePath(`/expenses/${expense.id}`);
+    revalidatePath("/", "layout");
   });
 }
 

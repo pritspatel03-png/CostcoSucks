@@ -15,8 +15,8 @@ export type Initial = {
 const input = (c: number) => (c ? centsToInput(c) : "");
 const cents = (s: string) => (s.trim() === "" ? 0 : parseMoney(s));
 
-export function Editor({ groupId, currency, categories, people, me, today, initial, scanned }: {
-  groupId: string; currency: string; categories: string[]; people: { id: string; name: string }[]; me: string; today: string; initial?: Initial; scanned?: boolean;
+export function Editor({ groupId, currency, categories, people, me, today, initial, scanned, fromAdmin }: {
+  groupId: string; currency: string; categories: string[]; people: { id: string; name: string }[]; me: string; today: string; initial?: Initial; scanned?: boolean; fromAdmin?: boolean;
 }) {
   const everyone = people.map((p) => p.id);
   const blank = (): Item => ({ key: crypto.randomUUID(), name: "", qty: 1, price: "", category: "", taxable: null, users: everyone, mode: "equal", values: {} });
@@ -95,7 +95,7 @@ export function Editor({ groupId, currency, categories, people, me, today, initi
         tax: t!, tip: tp!, discount: d!, total: bill,
         payments: single ? [{ user: payments[0].user, cents: bill }] : payments.map((p) => ({ user: p.user, cents: cents(p.amount) ?? 0 })),
         receiptPath, allowDuplicate,
-      });
+      }, fromAdmin);
       if (res?.error) {
         if (draft) sessionStorage.setItem(key, draft);
         setError(res.error);

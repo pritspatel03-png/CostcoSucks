@@ -36,6 +36,12 @@ export async function requireAdmin() {
   return me;
 }
 
+/** For reading and changing bills: the platform admin may work in any group. */
+export async function requireBillRole(groupId: string) {
+  const me = await requireUser();
+  return me.platform_role === "admin" ? { me, role: "admin" as Role } : requireRole(groupId);
+}
+
 /** Server-side role check for a group. Throws unless the user holds one of `roles`. */
 export async function requireRole(groupId: string, roles: Role[] = ["owner", "admin", "member"]) {
   const me = await requireUser();

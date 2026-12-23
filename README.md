@@ -65,5 +65,6 @@ npm test                     # money math
 ## Differences from the build kit
 - The visual prototype wasn't in the kit; the design follows the written description.
 - Invite and sign-in mail goes through SMTP. Supabase's built-in mail only reaches your own team's addresses, and Resend needs a domain you can verify.
+- The admin sees every group's bills and can edit them (the kit kept members' spending private from the admin). Admin pages have a sidebar.
 - One extra table, `expense_shares`, stores each person's final share including tax and tip.
 - Item `taxable` is stored, but tax is shared across all items in proportion (the kit's V1 rule).

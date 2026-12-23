@@ -123,7 +123,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
         <ul className="rows">
           {activity.map((a) => (
             <li key={a.id} className="py-3 text-sm">
-              <span className="font-semibold">{a.actor_id ? who(a.actor_id) : "Someone"}</span> {a.action} {a.detail_json?.store ?? (a.entity === "group" ? "the group" : "a bill")}
+              <span className="font-semibold">{!a.actor_id ? "Someone" : all.some((m) => m.id === a.actor_id) ? who(a.actor_id) : "The site admin"}</span> {a.action} {a.detail_json?.store ?? (a.entity === "group" ? "the group" : "a bill")}
               <span className="text-soft">, {dateLabel(a.created_at.slice(0, 10))}</span>
             </li>
           ))}

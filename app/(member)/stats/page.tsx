@@ -43,7 +43,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
   const chip = (href: string, on: boolean, text: string) => <Link key={href} href={href} aria-current={on || undefined} className={`btn btn-sm shrink-0 ${on ? "" : "btn-line"}`}>{text}</Link>;
 
   return (
-    <Screen title="My stats" back="/home" lead="Your own share only, and private to you.">
+    <Screen title="My stats" back="/home" lead="Your own share only. The site admin can also see bills and shares.">
       <div className="-mx-5 flex gap-2 overflow-x-auto px-5">
         {currencies.length > 1 ? currencies.map((c) => chip(`/stats?currency=${c}`, !picked && currency === c, `All ${c}`)) : chip("/stats", !picked, "All groups")}
         {groups.map((g) => chip(`/stats?group=${g.id}`, picked?.id === g.id, g.name))}

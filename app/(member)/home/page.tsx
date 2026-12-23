@@ -79,7 +79,7 @@ export default async function Home() {
         </Section>
 
         <div className="rows">
-          <Link href="/stats" className="row"><span className="font-semibold">My stats</span><span className="text-sm text-soft">Only you see these</span></Link>
+          <Link href="/stats" className="row"><span className="font-semibold">My stats</span><span className="text-sm text-soft">Your own share</span></Link>
           <Link href="/install" className="row"><span className="font-semibold">Add to Home Screen</span><span className="text-sm text-soft">One tap next time</span></Link>
           {me.platform_role === "admin" && <Link href="/admin" className="row"><span className="font-semibold">Admin</span><span className="text-sm text-soft">People and groups</span></Link>}
         </div>
