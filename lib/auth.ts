@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { configured } from "./config";
+import { UserError } from "./errors";
 import { admin, db } from "./supabase/server";
 
 export type Profile = {
@@ -14,8 +15,7 @@ export type Profile = {
 };
 export type Role = "owner" | "admin" | "member";
 
-/** An error whose message is safe to show the person. */
-export class UserError extends Error {}
+export { UserError };
 
 export const getProfile = cache(async (): Promise<Profile | null> => {
   if (!configured) return null;

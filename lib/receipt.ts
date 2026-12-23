@@ -26,18 +26,22 @@ export function parseReceipt(raw: string): ScannedReceipt {
   const j = JSON.parse(raw.replace(/^\s*```(?:json)?|```\s*$/g, ""));
   if (!j || !Array.isArray(j.items)) throw new Error("no items");
   const date = text(j.date);
+  const lines = j.items.slice(0, 200).map((i: Record<string, unknown>) => ({
+    name: text(i?.name) ?? "Unreadable item",
+    qty: typeof i?.qty === "number" && i.qty > 0 ? i.qty : 1,
+    price: cents(i?.price) ?? 0,
+    taxable: typeof i?.taxable === "boolean" ? i.taxable : null,
+  })) as ScannedReceipt["items"];
+  const off = lines.reduce((a, i) => a + Math.max(0, -i.price), 0); // coupons printed as negative lines
+  const positive = (v: unknown) => Math.max(0, cents(v) ?? 0);
   return {
     store: text(j.store),
     date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)) ? date : null,
-    items: j.items.slice(0, 200).map((i: Record<string, unknown>) => ({
-      name: text(i?.name) ?? "Unreadable item",
-      qty: typeof i?.qty === "number" && i.qty > 0 ? i.qty : 1,
-      price: cents(i?.price) ?? 0,
-      taxable: typeof i?.taxable === "boolean" ? i.taxable : null,
-    })),
-    tax: cents(j.tax) ?? 0,
-    tip: cents(j.tip) ?? 0,
-    discount: Math.abs(cents(j.discount) ?? 0),
-    total: cents(j.total),
+    items: lines.filter((i) => i.price >= 0),
+    tax: positive(j.tax),
+    tip: positive(j.tip),
+    // The reader may list a coupon both as a line and as the discount; the total check flags that.
+    discount: Math.abs(cents(j.discount) ?? 0) || off,
+    total: cents(j.total) === null ? null : positive(j.total),
   };
 }

@@ -2,10 +2,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { GroupsIcon, OverviewIcon, PeopleIcon, SettingsIcon, SignOutIcon, TransactionsIcon } from "./icons";
 import { ThemeToggle } from "./theme-toggle";
 import { signOut } from "@/lib/actions/auth";
 
-const links = [["/admin", "Overview"], ["/admin/people", "People"], ["/admin/transactions", "Transactions"], ["/admin/groups", "Groups"], ["/admin/settings", "Settings"]];
+const links = [
+  ["/admin", "Overview", OverviewIcon], ["/admin/people", "People", PeopleIcon], ["/admin/transactions", "Transactions", TransactionsIcon],
+  ["/admin/groups", "Groups", GroupsIcon], ["/admin/settings", "Settings", SettingsIcon],
+] as const;
 
 /** Admin only. A fixed column on wide screens, a slide-in panel on phones. */
 export function Sidebar() {
@@ -30,15 +34,14 @@ export function Sidebar() {
       <aside id="admin-menu" className={`fixed inset-y-0 left-0 z-20 w-64 flex-col gap-1 overflow-y-auto border-r border-line bg-bg p-4 pt-[max(1.25rem,env(safe-area-inset-top))] md:sticky md:top-0 md:flex md:h-dvh md:shrink-0 ${open ? "flex" : "hidden"}`}>
         <p className="mb-4 px-3 font-display text-2xl font-extrabold tracking-tight">costosucks</p>
         <nav aria-label="Admin" className="flex flex-col gap-1">
-          {links.map(([href, text]) => (
+          {links.map(([href, text, Icon]) => (
             <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={on(href) ? "page" : undefined}
-              className={`flex min-h-11 items-center rounded-xl px-3 font-semibold ${on(href) ? "bg-blue text-white" : "hover:bg-raise"}`}>{text}</Link>
+              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 font-semibold ${on(href) ? "bg-blue text-white" : "hover:bg-raise"}`}><Icon />{text}</Link>
           ))}
         </nav>
-        <div className="mt-auto flex flex-col gap-2 pt-6">
-          <Link href="/home" className="link px-3">My own home</Link>
+        <div className="mt-auto flex items-center gap-2 pt-6">
+          <form action={signOut} className="flex-1"><button className="btn btn-sm w-full"><SignOutIcon />Sign out</button></form>
           <ThemeToggle />
-          <form action={signOut}><button className="btn btn-sm w-full">Sign out</button></form>
         </div>
       </aside>
     </>

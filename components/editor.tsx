@@ -84,6 +84,7 @@ export function Editor({ groupId, currency, categories, people, me, today, initi
   function save(allowDuplicate = false) {
     setError("");
     if ([...prices, t, tp, d].some((c) => c === null) || Number.isNaN(bill)) return setError("One of the amounts isn't a number.");
+    if ([...prices, t, tp, d, bill].some((c) => c! < 0)) return setError("Amounts can't be negative. Use Discount for money off.");
     // A successful save redirects and never comes back here, so drop the scan draft first.
     const key = `draft:${groupId}`;
     const draft = sessionStorage.getItem(key);
@@ -172,7 +173,7 @@ export function Editor({ groupId, currency, categories, people, me, today, initi
           ))}
         </ul>
         <button type="button" className="link" onClick={() => setItems((l) => [...l, blank()])}>Add another item</button>
-        <p className="text-sm text-soft">For a refund, enter a negative price.</p>
+        <p className="text-sm text-soft">Money off goes in Discount. Amounts can&apos;t be negative.</p>
       </div>
 
       <div className="space-y-3">

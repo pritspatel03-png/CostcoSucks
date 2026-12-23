@@ -24,6 +24,7 @@ export function splitItem(price: number, users: string[], mode: SplitMode = "equ
   const v = users.map((u) => values[u] ?? 0);
   let cents: number[];
   if (mode === "custom") {
+    if (v.some((x) => x < 0)) throw new Error("Amounts can't be negative");
     if (sum(v) !== price) throw new Error("Custom amounts must add up to the item price");
     cents = v;
   } else if (mode === "percent") {

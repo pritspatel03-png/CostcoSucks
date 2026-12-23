@@ -12,7 +12,7 @@ export async function everything() {
   const sb = admin();
   const [people, groups, expenses, settlements] = await Promise.all([
     sb.from("profiles").select("id, name, email, active, platform_role, created_at").order("created_at").then(must),
-    sb.from("groups").select("id, name, currency, archived, owner_id, group_members(user_id, status)").order("created_at").then(must),
+    sb.from("groups").select("id, name, currency, archived, owner_id, created_at, group_members(user_id, status)").order("created_at").then(must),
     allRows<Row>((a, b) => sb.from("expenses").select(`${EXPENSE_COLUMNS}, expense_items(category, price_cents)`).is("deleted_at", null)
       .order("expense_date", { ascending: false }).order("id").range(a, b)),
     allRows<{ id: string; group_id: string; from_user: string; to_user: string; amount_cents: number; method: string; created_at: string }>((a, b) =>

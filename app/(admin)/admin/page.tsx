@@ -4,6 +4,7 @@ import { Empty, Section } from "@/components/ui";
 import { everything } from "@/lib/admin-data";
 import { money } from "@/lib/calculations";
 import { today } from "@/lib/config";
+import { isDeleted } from "@/lib/deleted";
 import { overview } from "@/lib/overview";
 import { admin } from "@/lib/supabase/server";
 
@@ -43,7 +44,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <p className="figure text-6xl sm:text-7xl">{m(o.spent)}</p>
       </div>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {([["Still owed", m(o.outstanding)], ["Paid back", m(o.settled)], ["Bills", bills.length], ["People", all.people.length], ["Groups", all.groups.length], ["Scans today", scans ?? 0]] as const).map(([k, v]) => (
+        {([["Still owed", m(o.outstanding)], ["Paid back", m(o.settled)], ["Bills", bills.length], ["People", all.people.filter((u) => !isDeleted(u.email)).length], ["Groups", all.groups.length], ["Scans today", scans ?? 0]] as const).map(([k, v]) => (
           <div key={k} className="min-w-0 rounded-3xl bg-raise p-4"><dt className="text-sm text-soft">{k}</dt><dd className="figure break-words text-2xl sm:text-3xl">{v}</dd></div>
         ))}
       </dl>
