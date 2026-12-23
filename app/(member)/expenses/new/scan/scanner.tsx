@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { photoPath } from "@/lib/photos";
 import { browserClient } from "@/lib/supabase/client";
 
 async function shrink(file: File): Promise<Blob> {
@@ -26,14 +27,20 @@ export function Scanner({ groupId }: { groupId: string }) {
     router.push(`/expenses/new/review?group=${groupId}&scan=1`);
   };
 
+  const add = (next: File[]) => {
+    setFiles(next);
+    setError("");
+  };
+
   async function read() {
     setError("");
     let uploaded: string[] = [];
     try {
       setBusy("Uploading photo…");
       const storage = browserClient().storage.from("receipts");
-      uploaded = await Promise.all(files.map(async (f) => {
-        const path = `${groupId}/${crypto.randomUUID()}.jpg`;
+      const id = crypto.randomUUID();
+      uploaded = await Promise.all(files.map(async (f, n) => {
+        const path = photoPath(groupId, id, n);
         const { error } = await storage.upload(path, await shrink(f), { contentType: "image/jpeg" });
         if (error) throw error;
         return path;
@@ -53,13 +60,20 @@ export function Scanner({ groupId }: { groupId: string }) {
 
   return (
     <div className="space-y-4">
+      {/* Two inputs: `capture` opens the camera, but phones then can't offer the library. */}
       <label className="grid min-h-56 cursor-pointer place-items-center rounded-3xl border-2 border-dashed border-line p-6 text-center focus-within:outline-3 focus-within:outline-link">
-        <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { setFiles([...(e.target.files ?? [])].slice(0, 2)); setError(""); }} />
+        <input type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Take photo"
+          onChange={(e) => { add([...files, ...(e.target.files ?? [])].slice(-2)); e.target.value = ""; }} />
         <span>
-          <span className="block font-display text-2xl font-bold">{files.length ? `${files.length} ${files.length > 1 ? "photos" : "photo"} ready` : "Add photo"}</span>
-          <span className="mt-1 block text-soft">{files.length ? "Tap to change" : "Camera or library"}</span>
+          <span className="block font-display text-2xl font-bold">{files.length ? `${files.length} ${files.length > 1 ? "photos" : "photo"} ready` : "Take photo"}</span>
+          <span className="mt-1 block text-soft">{files.length === 0 ? "Opens your camera" : files.length === 1 ? "Long receipt? Tap to add the second half" : "Tap to replace the older one"}</span>
         </span>
       </label>
+      <label className="btn btn-line w-full cursor-pointer focus-within:outline-3 focus-within:outline-link">
+        <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { add([...(e.target.files ?? [])].slice(0, 2)); e.target.value = ""; }} />
+        Choose from library
+      </label>
+      {files.length > 0 && <button type="button" className="link" onClick={() => add([])}>Remove photos</button>}
       <button className="btn w-full" disabled={!files.length || !!busy} aria-busy={!!busy} onClick={read}>{busy || "Read receipt"}</button>
       {error && <p role="alert" className="rounded-xl bg-blue p-3 text-sm font-semibold text-white">{error}</p>}
       {error && paths.length > 0 && <button className="btn btn-line w-full" onClick={() => go({ receiptPath: paths[0] })}>Type items, keep the photo</button>}

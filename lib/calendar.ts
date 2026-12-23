@@ -13,6 +13,12 @@ export function shiftMonth(month: string, by: number): string {
 
 export const isMonth = (s: string | undefined): s is string => /^(19|20)\d\d-(0[1-9]|1[0-2])$/.test(s ?? "");
 
+/** "18:42" to "6:42 p.m." */
+export function clock(time: string): string {
+  const [h, m] = time.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`;
+}
+
 /** Short enough for a phone-width day cell: 4.50, 45, 1.2k */
 export function compact(cents: number): string {
   if (cents >= 100000) return `${(cents / 100000).toFixed(1)}k`;

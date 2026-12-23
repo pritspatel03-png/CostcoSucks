@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { money, simplify } from "@/lib/calculations";
 import { today } from "@/lib/config";
 import { allRows, groupNet, myGroups } from "@/lib/data";
-import { summarize, type StatRow } from "@/lib/stats";
+import { summarize, trend, type StatRow } from "@/lib/stats";
 import { db } from "@/lib/supabase/server";
 
 export default async function Stats({ searchParams }: { searchParams: Promise<{ group?: string; currency?: string }> }) {
@@ -52,7 +52,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
       <div>
         <p className="text-soft">Your share this month</p>
         <p className="figure text-6xl">{m(s.thisMonth)}</p>
-        <p className="mt-1 font-semibold">{s.lastMonth ? (diff === 0 ? "Same as last month" : `${m(Math.abs(diff))} ${diff > 0 ? "more" : "less"} than last month`) : "Nothing last month to compare"}</p>
+        <p className="mt-1 font-semibold">{s.lastMonth ? (diff === 0 ? "Same as last month" : `${m(Math.abs(diff))} ${diff > 0 ? "more" : "less"} than last month, ${trend(s.thisMonth, s.lastMonth)}`) : "Nothing last month to compare"}</p>
         <Months data={s.byMonth} currency={currency} />
       </div>
       <dl className="rows">
@@ -60,6 +60,29 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
           <div key={k} className="row !min-h-14"><dt>{k}</dt><dd className="num text-lg font-bold">{m(v)}</dd></div>
         ))}
       </dl>
+      <Section title="Compared with last month">
+        {s.changes.length ? (
+          <>
+            <p className="mb-4 text-sm text-soft">This month so far in solid blue, all of last month underneath.</p>
+            <ul className="space-y-5">
+              {s.changes.map((c) => {
+                const widest = Math.max(...s.changes.flatMap((x) => [x.now, x.before]));
+                return (
+                  <li key={c.name}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="font-semibold">{c.name}</span>
+                      <span className="font-display text-lg font-bold">{trend(c.now, c.before)}</span>
+                    </div>
+                    <div className="mt-2 h-3 rounded-full bg-raise"><div className="h-3 rounded-full bg-blue" style={{ width: `${(c.now / widest) * 100}%` }} /></div>
+                    <div className="mt-1 h-1.5 rounded-full bg-raise"><div className="h-1.5 rounded-full bg-line" style={{ width: `${(c.before / widest) * 100}%` }} /></div>
+                    <p className="mt-1 text-sm text-soft">{m(c.now)} now, {m(c.before)} last month</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ) : <Empty>Nothing this month or last month yet.</Empty>}
+      </Section>
       <Section title="Where it goes">{s.categories.length ? <Donut data={s.categories} currency={currency} /> : <Empty>Add a bill to see categories.</Empty>}</Section>
       <Section title="By store">
         <ul className="space-y-3">

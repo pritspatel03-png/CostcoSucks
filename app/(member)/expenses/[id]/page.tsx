@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { receiptPhotos } from "@/lib/photos";
+import { clock } from "@/lib/calendar";
 import { notFound } from "next/navigation";
 import { Form } from "@/components/form";
 import { Avatar, Screen, Section, dateLabel } from "@/components/ui";
@@ -22,13 +24,13 @@ export default async function ExpenseDetail({ params }: { params: Promise<{ id: 
   const involved = e.created_by === me.id || [...e.expense_shares, ...e.expense_payments].some((r: { user_id: string }) => r.user_id === me.id);
   const canEdit = involved || role !== "member";
   const m = (c: number) => money(c, e.groups.currency);
-  const receipt = e.receipt_path ? (await sb.storage.from("receipts").createSignedUrl(e.receipt_path, 600)).data?.signedUrl : null;
+  const photos = await receiptPhotos(sb, e.receipt_path);
   const line = (label: string, cents: number, strong = false) => (
     <div className={`flex justify-between ${strong ? "figure pt-2 text-3xl" : "text-soft"}`}><span>{label}</span><span className="num">{m(cents)}</span></div>
   );
 
   return (
-    <Screen title={e.store} back="/expenses" lead={`${dateLabel(e.expense_date)}, ${e.category}, ${e.groups.name}`}>
+    <Screen title={e.store} back="/expenses" lead={`${dateLabel(e.expense_date)}${e.purchase_time ? ` at ${clock(e.purchase_time)}` : ""}, ${e.category}, ${e.groups.name}`}>
       <div className="receipt">
         <ul className="rows">
           {e.expense_items.map((i: { id: string; name: string; qty: number; price_cents: number; item_splits: { user_id: string; share_cents: number }[] }) => (
@@ -56,7 +58,20 @@ export default async function ExpenseDetail({ params }: { params: Promise<{ id: 
         </Section>
       ))}
 
-      {receipt && <a href={receipt} target="_blank" rel="noreferrer" className="link">View receipt photo</a>}
+      {photos.length > 0 && (
+        <Section title={photos.length > 1 ? "Receipt photos" : "Receipt photo"}>
+          <div className="space-y-4">
+            {photos.map((url, n) => (
+              <a key={url} href={url} target="_blank" rel="noreferrer" className="block">
+                {/* A short-lived private link, so the image optimiser can't cache it. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={url} alt={`Receipt from ${e.store}${photos.length > 1 ? `, part ${n + 1}` : ""}`} className="max-h-96 w-full rounded-3xl bg-raise object-contain" />
+                <span className="link">Open full size</span>
+              </a>
+            ))}
+          </div>
+        </Section>
+      )}
 
       {e.settled_locked ? (
         <div className="space-y-3">

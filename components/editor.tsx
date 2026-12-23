@@ -7,7 +7,7 @@ import type { ScannedReceipt } from "@/lib/receipt";
 
 type Item = { key: string; name: string; qty: number; price: string; category: string; taxable: boolean | null; users: string[]; mode: SplitMode; values: Record<string, string> };
 export type Initial = {
-  id: string; store: string; date: string; category: string; tax: number; tip: number; discount: number; total: number;
+  id: string; store: string; date: string; time?: string | null; category: string; tax: number; tip: number; discount: number; total: number;
   payments: { user: string; cents: number }[];
   items: { name: string; qty: number; price: number; category: string; taxable: boolean | null; mode: SplitMode; users: string[]; values: Record<string, number> }[];
 };
@@ -34,6 +34,7 @@ export function Editor({ groupId, currency, categories, people, me, today, initi
   const [discount, setDiscount] = useState(input(initial?.discount ?? 0));
   const [total, setTotal] = useState(initial ? centsToInput(initial.total) : ""); // empty = follow the items
   const [payments, setPayments] = useState(initial?.payments.map((p) => ({ user: p.user, amount: centsToInput(p.cents) })) ?? [{ user: me, amount: "" }]);
+  const [time, setTime] = useState(initial?.time ?? "");
   const [receiptPath, setReceiptPath] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [duplicate, setDuplicate] = useState(false);
@@ -49,6 +50,7 @@ export function Editor({ groupId, currency, categories, people, me, today, initi
     if (!receipt) return;
     setStore(receipt.store ?? "");
     if (receipt.date) setDate(receipt.date);
+    setTime(receipt.time ?? "");
     if (receipt.items.length) setItems(receipt.items.map((i) => ({ ...blank(), name: i.name, qty: i.qty, price: centsToInput(i.price), taxable: i.taxable })));
     setTax(input(receipt.tax));
     setTip(input(receipt.tip));
@@ -91,7 +93,7 @@ export function Editor({ groupId, currency, categories, people, me, today, initi
     sessionStorage.removeItem(key);
     start(async () => {
       const res = await saveExpense({
-        id: initial?.id, groupId, store, date, category,
+        id: initial?.id, groupId, store, date, time, category,
         items: items.map((i, n) => ({ name: i.name, qty: i.qty, price: prices[n]!, category: i.category || category, taxable: i.taxable, users: i.users, mode: i.mode, values: values(i) })),
         tax: t!, tip: tp!, discount: d!, total: bill,
         payments: single ? [{ user: payments[0].user, cents: bill }] : payments.map((p) => ({ user: p.user, cents: cents(p.amount) ?? 0 })),
@@ -116,6 +118,7 @@ export function Editor({ groupId, currency, categories, people, me, today, initi
         <label className="block"><span className="label">Store</span><input className="input" value={store} onChange={(e) => setStore(e.target.value)} placeholder="Costco" /></label>
         <div className="grid grid-cols-2 gap-3">
           <label className="min-w-0"><span className="label">Date</span><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+          <label className="min-w-0"><span className="label">Time</span><input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
           <label className="min-w-0"><span className="label">Category</span>
             <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
               {[...new Set([...categories, category])].map((c) => <option key={c}>{c}</option>)}

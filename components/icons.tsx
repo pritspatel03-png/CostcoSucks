@@ -12,3 +12,7 @@ export const SettingsIcon = () => <Icon><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /
 export const SignOutIcon = () => <Icon><path d="M14 4H5v16h9" /><path d="M10 12h11M17 8l4 4-4 4" /></Icon>;
 export const SunIcon = () => <Icon><circle cx="12" cy="12" r="4.200" {...soft} /><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400" /></Icon>;
 export const MoonIcon = () => <Icon><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" {...soft} /></Icon>;
+export const HomeIcon = () => <Icon><path d="M4 10.5 12 4l8 6.5V20H4z" {...soft} /><path d="M9.500 20v-5h5v5" /></Icon>;
+export const CalendarIcon = () => <Icon><rect x="4" y="5.500" width="16" height="15" rx="3" /><path d="M4 10.500h16M8.500 3v4M15.500 3v4" /><rect x="13" y="13.500" width="4" height="4" rx="1" {...soft} /></Icon>;
+export const StatsIcon = () => <Icon><path d="M5 20v-6h3.500v6M10.300 20V4h3.500v16M15.500 20v-10H19v10" {...soft} /><path d="M3 20h18" /></Icon>;
+export const ProfileIcon = () => <Icon><circle cx="12" cy="8.500" r="4" {...soft} /><path d="M4.500 20.500c0-4 3.400-6 7.500-6s7.500 2 7.500 6" /></Icon>;

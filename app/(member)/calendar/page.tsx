@@ -2,13 +2,14 @@ import Link from "next/link";
 import { LinkSpinner } from "@/components/pending";
 import { Empty, ExpenseRow, Screen, Section, dateLabel } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { compact, isMonth, monthGrid, shiftMonth } from "@/lib/calendar";
+import { clock, compact, isMonth, monthGrid, shiftMonth } from "@/lib/calendar";
 import { money } from "@/lib/calculations";
 import { today } from "@/lib/config";
 import { allRows, myGroups } from "@/lib/data";
 import { db } from "@/lib/supabase/server";
 
-type Row = { id: string; group_id: string; store: string; expense_date: string; total_cents: number; expense_shares: { share_cents: number }[] };
+type Row = { id: string; group_id: string; store: string; expense_date: string; total_cents: number; purchase_time?: string | null;
+  expense_shares: { share_cents: number }[]; expense_payments: { profiles: { name: string } | null }[] };
 
 export default async function Calendar({ searchParams }: { searchParams: Promise<{ month?: string; day?: string; currency?: string }> }) {
   const me = await requireUser();
@@ -23,7 +24,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
 
   // Only my own share is selected.
   const bills = ids.length
-    ? await allRows<Row>((a, b) => sb.from("expenses").select("id, group_id, store, expense_date, total_cents, expense_shares!inner(share_cents)")
+    ? await allRows<Row>((a, b) => sb.from("expenses").select("*, expense_shares!inner(share_cents), expense_payments(profiles(name))")
         .in("group_id", ids).is("deleted_at", null).eq("expense_shares.user_id", me.id)
         .gte("expense_date", `${month}-01`).lt("expense_date", `${shiftMonth(month, 1)}-01`).order("id").range(a, b))
     : [];
@@ -34,7 +35,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
 
   const cells = monthGrid(month);
   const day = q.day && cells.includes(q.day) ? q.day : month === now.slice(0, 7) ? now : null;
-  const picked = bills.filter((e) => e.expense_date === day);
+  const picked = bills.filter((e) => e.expense_date === day).sort((a, b) => (a.purchase_time ?? "").localeCompare(b.purchase_time ?? ""));
   const href = (m: string, d?: string) => `/calendar?month=${m}&currency=${currency}${d ? `&day=${d}` : ""}`;
   const name = new Date(`${month}-15T12:00:00Z`).toLocaleDateString("en-CA", { month: "long", year: "numeric", timeZone: "UTC" });
   const arrow = (by: number, label: string, path: string) => (
@@ -81,7 +82,8 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
         <Section title={`${dateLabel(day)}, ${money(perDay.get(day) ?? 0, currency)}`}>
           <div className="rows">
             {picked.map((e) => <ExpenseRow key={e.id} id={e.id} store={e.store} date={e.expense_date} total={e.expense_shares[0].share_cents} currency={currency}
-              note={`your share of ${money(e.total_cents, currency)}`} />)}
+              note={[e.purchase_time && clock(e.purchase_time), `${e.expense_payments.map((x) => x.profiles?.name ?? "Former member").join(" and ")} paid`,
+                `your share of ${money(e.total_cents, currency)}`].filter(Boolean).join(", ")} />)}
             {!picked.length && <Empty>Nothing on this day.</Empty>}
           </div>
         </Section>

@@ -1,11 +1,13 @@
 import { billShares, splitItem, totalGap, TOLERANCE, type SplitMode } from "./calculations.ts";
 import { UserError } from "./errors.ts";
+import { clockTime } from "./receipt.ts";
 
 export type ExpenseInput = {
   id?: string;
   groupId: string;
   store: string;
   date: string;
+  time?: string | null;
   category: string;
   items: { name: string; qty: number; price: number; category: string; taxable: boolean | null; users: string[]; mode: SplitMode; values: Record<string, number> }[];
   tax: number;
@@ -66,6 +68,7 @@ export function buildExpense(input: ExpenseInput, allowed: Set<string>, actor: s
     actor,
     store,
     date: input.date,
+    time: clockTime(input.time),
     category: String(input.category || "Other").slice(0, 40),
     subtotal: prices.reduce((a, b) => a + b, 0),
     tax,

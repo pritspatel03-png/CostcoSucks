@@ -1,3 +1,4 @@
+import { receiptPhotos } from "@/lib/photos";
 import { notFound } from "next/navigation";
 import { Editor } from "@/components/editor";
 import { Form } from "@/components/form";
@@ -20,7 +21,7 @@ export default async function AdminBill({ params, searchParams }: { params: Prom
   if (!e) notFound();
   const rows = must(await sb.from("group_members").select("user_id, status, profiles(name)").eq("group_id", e.group_id).order("joined_at"));
   const { people, initial } = editorStart(e, rows.map((r) => ({ id: r.user_id, status: r.status, name: (r.profiles as unknown as { name: string }).name })));
-  const receipt = e.receipt_path ? (await sb.storage.from("receipts").createSignedUrl(e.receipt_path, 600)).data?.signedUrl : null;
+  const photos = await receiptPhotos(sb, e.receipt_path);
 
   return (
     <>
@@ -29,7 +30,7 @@ export default async function AdminBill({ params, searchParams }: { params: Prom
         <h1 className="mt-4">{e.store}</h1>
         <p className="mt-3 text-lg text-soft">{e.groups.name}, {money(e.total_cents, e.groups.currency)}</p>
         {saved && <p role="status" className="mt-3 font-semibold text-link">Saved. Shares and balances are updated.</p>}
-        {receipt && <a href={receipt} target="_blank" rel="noreferrer" className="link">View receipt photo</a>}
+        {photos.map((url, n) => <a key={url} href={url} target="_blank" rel="noreferrer" className="link mr-5">View receipt photo{photos.length > 1 ? ` ${n + 1}` : ""}</a>)}
       </div>
       {e.groups.archived ? <p>This group is archived, so its bills can&apos;t change.</p> : e.settled_locked ? (
         <Form action={unlockExpense} confirmText="Unlock it? Any change shows up as a new amount to settle.">

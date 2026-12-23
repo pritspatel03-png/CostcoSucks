@@ -40,6 +40,9 @@ export async function saveExpense(input: ExpenseInput, fromAdmin = false): Promi
     }
 
     const id = must(await sb.rpc("save_expense", { p: payload }));
+    // Separate from the save so a database without migration 0002 still saves bills.
+    const timed = await sb.from("expenses").update({ purchase_time: payload.time }).eq("id", id);
+    if (timed.error) console.error("purchase time not saved:", timed.error.message);
     const others = payload.shares.map((s) => s.user).filter((u) => u !== me.id);
     notify(others, input.id ? "edited" : "expense",
       `${me.name} ${input.id ? "changed" : "added"} ${payload.store}`,

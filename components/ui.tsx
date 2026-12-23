@@ -10,7 +10,7 @@ export function Back({ href, children = "Back" }: { href: string; children?: Rea
   );
 }
 
-/** Every screen: a column with in-content Back, one big headline, then content. No bars. */
+/** Every screen: a column with in-content Back, one big headline, then content. */
 export function Screen({ title, back, backLabel, lead, aside, children, index = true }: {
   title: React.ReactNode; back?: string; backLabel?: string; lead?: React.ReactNode; aside?: React.ReactNode; children: React.ReactNode; index?: boolean;
 }) {
@@ -47,10 +47,12 @@ export function Avatar({ name, on = true, size = 40 }: { name: string; on?: bool
 
 export const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-4 text-soft">{children}</p>;
 
-export function ExpenseRow({ id, store, date, total, currency, note }: { id: string; store: string; date: string; total: number; currency: string; note: string }) {
+export function ExpenseRow({ id, store, date, total, currency, note, photo }: { id: string; store: string; date: string; total: number; currency: string; note: string; photo?: string | null }) {
   return (
     <Link href={`/expenses/${id}`} className="row">
-      <span className="min-w-0"><span className="block truncate font-semibold">{store}</span><span className="block truncate text-sm text-soft">{dateLabel(date)}, {note}</span></span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {photo && <img src={photo} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl bg-raise object-cover" />}
+      <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{store}</span><span className="block text-sm text-soft">{dateLabel(date)}, {note}</span></span>
       <span className="num font-bold">{money(total, currency)}</span>
     </Link>
   );
