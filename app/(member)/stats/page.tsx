@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkSpinner } from "@/components/pending";
 import { Donut, Months } from "@/components/charts";
 import { Empty, Screen, Section } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -40,7 +41,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
   const iOwe = debts.filter((d) => d.from === me.id).reduce((a, d) => a + d.cents, 0);
   const m = (c: number) => money(c, currency);
   const diff = s.thisMonth - s.lastMonth;
-  const chip = (href: string, on: boolean, text: string) => <Link key={href} href={href} aria-current={on || undefined} className={`btn btn-sm shrink-0 ${on ? "" : "btn-line"}`}>{text}</Link>;
+  const chip = (href: string, on: boolean, text: string) => <Link key={href} href={href} aria-current={on || undefined} className={`btn btn-sm shrink-0 ${on ? "" : "btn-line"}`}><LinkSpinner>{text}</LinkSpinner></Link>;
 
   return (
     <Screen title="My stats" back="/home" lead="Your own share only. The site admin can also see bills and shares.">

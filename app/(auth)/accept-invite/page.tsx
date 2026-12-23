@@ -1,3 +1,4 @@
+import { Submit } from "@/components/pending";
 import Link from "next/link";
 import { Form } from "@/components/form";
 import { Screen } from "@/components/ui";
@@ -19,7 +20,7 @@ export default async function AcceptInvite({ searchParams }: { searchParams: Pro
   return (
     <Screen title={`Join ${invite.groups?.name ?? "costosucks"}`} lead={`Invite for ${invite.email}`} index={false}>
       {me && me.email !== invite.email ? (
-        <form action={signOut} className="space-y-4"><p>You&apos;re signed in as {me.email}.</p><button className="btn w-full">Sign out</button></form>
+        <form action={signOut} className="space-y-4"><p>You&apos;re signed in as {me.email}.</p><Submit className="btn w-full">Sign out</Submit></form>
       ) : existing ? (
         <Link href={`/login?next=${encodeURIComponent(`/accept-invite?token=${token}`)}`} className="btn w-full">Sign in to join</Link>
       ) : (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkSpinner } from "@/components/pending";
 import { Empty, ExpenseRow, Screen, Section, dateLabel } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { compact, isMonth, monthGrid, shiftMonth } from "@/lib/calendar";
@@ -38,14 +39,14 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
   const name = new Date(`${month}-15T12:00:00Z`).toLocaleDateString("en-CA", { month: "long", year: "numeric", timeZone: "UTC" });
   const arrow = (by: number, label: string, path: string) => (
     <Link href={href(shiftMonth(month, by))} aria-label={label} className="btn btn-line btn-sm !w-11 !px-0">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden><path d={path} /></svg>
+      <LinkSpinner><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden><path d={path} /></svg></LinkSpinner>
     </Link>
   );
 
   return (
     <Screen title="Calendar" back="/home" lead="Your share of each day's bills.">
       {currencies.length > 1 && (
-        <div className="flex gap-2">{currencies.map((c) => <Link key={c} href={`/calendar?month=${month}&currency=${c}`} className={`btn btn-sm ${c === currency ? "" : "btn-line"}`}>{c}</Link>)}</div>
+        <div className="flex gap-2">{currencies.map((c) => <Link key={c} href={`/calendar?month=${month}&currency=${c}`} className={`btn btn-sm ${c === currency ? "" : "btn-line"}`}><LinkSpinner>{c}</LinkSpinner></Link>)}</div>
       )}
       <div>
         <div className="flex items-center justify-between gap-3">
@@ -67,8 +68,10 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
                 aria-label={`${dateLabel(d)}: ${spent ? money(spent, currency) : "nothing"}`}
                 className={`flex aspect-[4/5] min-w-0 flex-col items-center justify-between rounded-xl py-1.5 ${d === day ? "outline-2 outline-offset-1 outline-ink" : ""} ${d === now ? "font-extrabold underline underline-offset-4" : ""}`}
                 style={{ background: spent ? `color-mix(in srgb, var(--blue) ${heat}%, var(--raise))` : "var(--raise)", color: heat > 55 ? "#fff" : undefined }}>
-                <span className="text-sm">{Number(d.slice(8))}</span>
-                <span className="num text-[11px] font-bold leading-none">{spent ? compact(spent) : ""}</span>
+                <LinkSpinner>
+                  <span className="text-sm">{Number(d.slice(8))}</span>
+                  <span className="num text-[11px] font-bold leading-none">{spent ? compact(spent) : ""}</span>
+                </LinkSpinner>
               </Link>
             );
           })}

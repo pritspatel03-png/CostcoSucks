@@ -229,7 +229,7 @@ export function Editor({ groupId, currency, categories, people, me, today, initi
       <div className="space-y-3">
         {error && <p role="alert" className="rounded-xl bg-blue p-3 text-sm font-semibold text-white">{error}</p>}
         {duplicate && <button type="button" className="btn btn-line w-full" disabled={pending} onClick={() => save(true)}>Save anyway</button>}
-        <button type="button" className="btn w-full" disabled={pending} onClick={() => save()}>{pending ? "Saving…" : "Save bill"}</button>
+        <button type="button" className="btn w-full" disabled={pending} aria-busy={pending} onClick={() => save()}>{pending ? "Saving…" : "Save bill"}</button>
       </div>
     </div>
   );

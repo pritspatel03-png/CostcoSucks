@@ -28,6 +28,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   return (
     <Screen title={g.name} back="/groups" lead={g.archived ? "Archived. No new bills." : `${active.length} ${active.length === 1 ? "person" : "people"}, ${g.currency}`}>
       {!g.archived && <Link href={`/expenses/new?group=${id}`} className="btn w-full">Add expense</Link>}
+      {manage && <a href="#invite" className="btn btn-line w-full">Invite people</a>}
 
       <Section title="People">
         <div className="rows">
@@ -63,6 +64,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
       </Section>
 
       {manage && (
+        <div id="invite" className="scroll-mt-4">
         <Section title="Invite by email">
           <Form action={inviteMember}>
             {hidden()}
@@ -84,6 +86,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             ))}
           </div>
         </Section>
+        </div>
       )}
 
       <Section title="Monthly bills">

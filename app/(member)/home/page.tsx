@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { SignOutIcon } from "@/components/icons";
+import { Submit } from "@/components/pending";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, Empty, ExpenseRow, Screen, Section } from "@/components/ui";
+import { signOut } from "@/lib/actions/auth";
 import { requireUser } from "@/lib/auth";
 import { money, simplify } from "@/lib/calculations";
 import { groupNet, members, myGroups, names, recentExpenses } from "@/lib/data";
@@ -8,19 +11,27 @@ import { groupNet, members, myGroups, names, recentExpenses } from "@/lib/data";
 export default async function Home() {
   const me = await requireUser();
   const groups = await myGroups(me.id);
-  const info = await Promise.all(groups.map(async (g) => ({ g, net: await groupNet(g.id), who: names(await members(g.id)) })));
+  const [info, recent] = await Promise.all([
+    Promise.all(groups.map(async (g) => {
+      const [net, list] = await Promise.all([groupNet(g.id), members(g.id)]);
+      return { g, net, who: names(list) };
+    })),
+    recentExpenses(groups.map((g) => g.id), 5),
+  ]);
   const totals = new Map<string, number>();
   for (const { g, net } of info) totals.set(g.currency, (totals.get(g.currency) ?? 0) + (net.get(me.id) ?? 0));
   const [currency, total] = [...totals].find(([, v]) => v) ?? ["CAD", 0];
   const debts = info.flatMap(({ g, net, who }) => simplify(net).filter((d) => d.from === me.id || d.to === me.id)
     .map((d) => ({ g, d, other: who(d.from === me.id ? d.to : d.from) })));
-  const recent = await recentExpenses(groups.map((g) => g.id), 5);
 
   return (
     <main className="mx-auto max-w-md px-5 pb-12 pt-[max(1.25rem,env(safe-area-inset-top))] sm:max-w-lg">
       <div className="flex items-center justify-between gap-3">
         <Link href="/profile" className="flex min-h-11 items-center gap-3 font-semibold"><Avatar name={me.name} />{me.name}</Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <form action={signOut}><Submit className="btn btn-line btn-sm"><SignOutIcon />Sign out</Submit></form>
+        </div>
       </div>
 
       <h1 className="mt-10">

@@ -60,7 +60,7 @@ export function Scanner({ groupId }: { groupId: string }) {
           <span className="mt-1 block text-soft">{files.length ? "Tap to change" : "Camera or library"}</span>
         </span>
       </label>
-      <button className="btn w-full" disabled={!files.length || !!busy} onClick={read}>{busy || "Read receipt"}</button>
+      <button className="btn w-full" disabled={!files.length || !!busy} aria-busy={!!busy} onClick={read}>{busy || "Read receipt"}</button>
       {error && <p role="alert" className="rounded-xl bg-blue p-3 text-sm font-semibold text-white">{error}</p>}
       {error && paths.length > 0 && <button className="btn btn-line w-full" onClick={() => go({ receiptPath: paths[0] })}>Type items, keep the photo</button>}
       <p className="text-center"><Link href={`/expenses/new/review?group=${groupId}`} className="link">Type it in instead</Link></p>

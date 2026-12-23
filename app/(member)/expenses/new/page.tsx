@@ -7,7 +7,7 @@ export default async function AddExpense({ searchParams }: { searchParams: Promi
   const me = await requireUser();
   const groups = (await myGroups(me.id)).filter((g) => !g.archived);
   const { group } = await searchParams;
-  const g = groups.find((x) => x.id === group) ?? (groups.length === 1 ? groups[0] : null);
+  const g = groups.find((x) => x.id === group); // never guessed: the person picks every time
   if (!groups.length)
     return (
       <Screen title="Add expense" back="/home" lead="Bills live in a group. Make one first.">
@@ -26,7 +26,7 @@ export default async function AddExpense({ searchParams }: { searchParams: Promi
             <span className="block font-display text-2xl font-bold tracking-tight">Type it in</span>
             <span className="mt-1 block text-soft">For bills without a receipt.</span>
           </Link>
-          {groups.length > 1 && <Link href="/expenses/new" className="link">Change group</Link>}
+          <Link href="/expenses/new" className="link">Change group</Link>
         </div>
       ) : (
         <div className="rows">{groups.map((x) => <Link key={x.id} href={`/expenses/new?group=${x.id}`} className="row font-display text-xl font-bold">{x.name}</Link>)}</div>

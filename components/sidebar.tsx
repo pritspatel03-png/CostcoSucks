@@ -1,4 +1,5 @@
 "use client";
+import { Submit } from "@/components/pending";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -40,7 +41,7 @@ export function Sidebar() {
           ))}
         </nav>
         <div className="mt-auto flex items-center gap-2 pt-6">
-          <form action={signOut} className="flex-1"><button className="btn btn-sm w-full"><SignOutIcon />Sign out</button></form>
+          <form action={signOut} className="flex-1"><Submit className="btn btn-sm w-full"><SignOutIcon />Sign out</Submit></form>
           <ThemeToggle />
         </div>
       </aside>

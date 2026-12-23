@@ -40,10 +40,10 @@ export async function allRows<T>(query: (from: number, to: number) => PromiseLik
 }
 
 export async function ledger(client: Awaited<ReturnType<typeof db>>, groupId: string): Promise<Ledger> {
-  const expenses = await allRows<Expense>((a, b) =>
-    client.from("expenses").select(EXPENSE_COLUMNS).eq("group_id", groupId).is("deleted_at", null).order("id").range(a, b));
-  const settled = await allRows<{ from_user: string; to_user: string; amount_cents: number }>((a, b) =>
-    client.from("settlements").select("from_user, to_user, amount_cents").eq("group_id", groupId).order("id").range(a, b));
+  const [expenses, settled] = await Promise.all([allRows<Expense>((a, b) =>
+    client.from("expenses").select(EXPENSE_COLUMNS).eq("group_id", groupId).is("deleted_at", null).order("id").range(a, b)),
+  allRows<{ from_user: string; to_user: string; amount_cents: number }>((a, b) =>
+    client.from("settlements").select("from_user, to_user, amount_cents").eq("group_id", groupId).order("id").range(a, b))]);
   return {
     expenses: expenses.map((e) => ({ payments: payments(e), shares: shares(e) })),
     settlements: settled.map((s) => ({ from: s.from_user, to: s.to_user, cents: s.amount_cents })),

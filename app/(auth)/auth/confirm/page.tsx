@@ -1,3 +1,4 @@
+import { Submit } from "@/components/pending";
 import { Form } from "@/components/form";
 import { Screen } from "@/components/ui";
 import { confirmLink } from "@/lib/actions/auth";
@@ -10,7 +11,7 @@ export default async function Confirm({ searchParams }: { searchParams: Promise<
       <Form action={confirmLink}>
         <input type="hidden" name="token_hash" value={token_hash} />
         <input type="hidden" name="type" value={type} />
-        <button className="btn w-full">{type === "recovery" ? "Choose a new password" : "Sign me in"}</button>
+        <Submit className="btn w-full">{type === "recovery" ? "Choose a new password" : "Sign me in"}</Submit>
       </Form>
     </Screen>
   );

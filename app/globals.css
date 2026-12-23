@@ -62,11 +62,17 @@ h2 { font-size: 1.5rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.
 .table th { white-space: nowrap; font-weight: 600; color: var(--soft); }
 .table tbody tr:hover { background: var(--raise); }
 .table .right { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spinner, button[aria-busy="true"]::after, fieldset:disabled button:is(.btn, .link)::after {
+  content: ""; display: inline-block; flex: none; width: 1.1em; height: 1.1em; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+button[aria-busy="true"]::after, fieldset:disabled button:is(.btn, .link)::after { margin-left: .5rem; }
+.spinner-lg { width: 3rem; height: 3rem; border-width: 4px; color: var(--link); }
 .theme-btn .to-dark, :root[data-theme="white"] .theme-btn .to-white { display: none; }
 :root[data-theme="white"] .theme-btn .to-dark { display: inline; }
 }
 
 /* Member screens only. The screen slides, then the content settles just behind the heading. */
+@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes from-right { from { opacity: 0; transform: translateX(32px); } }
 @keyframes from-left { from { opacity: 0; transform: translateX(-32px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }

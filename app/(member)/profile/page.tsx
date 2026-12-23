@@ -1,3 +1,4 @@
+import { Submit } from "@/components/pending";
 import Link from "next/link";
 import { Form } from "@/components/form";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -33,7 +34,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
       {!reset && password}
       <div className="rows">
         <Link href="/install" className="row font-semibold">Add to Home Screen</Link>
-        <form action={signOut}><button className="row w-full cursor-pointer font-semibold">Sign out</button></form>
+        <form action={signOut}><Submit className="row w-full cursor-pointer font-semibold">Sign out</Submit></form>
       </div>
     </Screen>
   );

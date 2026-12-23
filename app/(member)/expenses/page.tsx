@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkSpinner } from "@/components/pending";
 import { Empty, ExpenseRow, Screen } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { money } from "@/lib/calculations";
@@ -12,7 +13,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
   const limit = Math.min(Number(show) || 30, 1000);
   const list = await recentExpenses((picked ? [picked] : groups).map((g) => g.id), limit);
   const chip = (href: string, on: boolean, text: string) => (
-    <Link key={href} href={href} aria-current={on || undefined} className={`btn btn-sm shrink-0 ${on ? "" : "btn-line"}`}>{text}</Link>
+    <Link key={href} href={href} aria-current={on || undefined} className={`btn btn-sm shrink-0 ${on ? "" : "btn-line"}`}><LinkSpinner>{text}</LinkSpinner></Link>
   );
   return (
     <Screen title="Bills" back="/home">
@@ -31,7 +32,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
           })}
           {!list.length && <Empty>No bills here yet.</Empty>}
         </div>
-        {list.length === limit && limit < 1000 && <Link className="link" href={`/expenses?${picked ? `group=${picked.id}&` : ""}show=${limit + 30}`}>Show more</Link>}
+        {list.length === limit && limit < 1000 && <Link className="link" href={`/expenses?${picked ? `group=${picked.id}&` : ""}show=${limit + 30}`}><LinkSpinner>Show more</LinkSpinner></Link>}
       </div>
     </Screen>
   );
