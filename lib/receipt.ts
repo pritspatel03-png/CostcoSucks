@@ -1,0 +1,43 @@
+// Turns the model's JSON into integer cents. The model only reads; it never calculates.
+export type ScannedReceipt = {
+  store: string | null;
+  date: string | null;
+  items: { name: string; qty: number; price: number; taxable: boolean | null }[];
+  tax: number;
+  tip: number;
+  discount: number;
+  total: number | null;
+};
+
+export const PROMPT = `You are a receipt reader. Return JSON only, no markdown. Schema:
+{store:string|null, date:string|null, currency:string,
+ items:[{name:string, qty:number, price:number, taxable:boolean|null}],
+ subtotal:number|null, tax:number|null, tip:number|null,
+ discount:number|null, total:number|null}
+Rules: prices exactly as printed; discounts as positive numbers in discount;
+do not guess unreadable values, use null; do not calculate anything;
+merge quantity lines (2 x 3.97) into one item with qty 2 and price 7.94.`;
+
+const cents = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && Math.abs(v) < 1e7 ? Math.round(v * 100) : null);
+const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 80) : null);
+
+/** Throws if the text is not a usable receipt. */
+export function parseReceipt(raw: string): ScannedReceipt {
+  const j = JSON.parse(raw.replace(/^\s*```(?:json)?|```\s*$/g, ""));
+  if (!j || !Array.isArray(j.items)) throw new Error("no items");
+  const date = text(j.date);
+  return {
+    store: text(j.store),
+    date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)) ? date : null,
+    items: j.items.slice(0, 200).map((i: Record<string, unknown>) => ({
+      name: text(i?.name) ?? "Unreadable item",
+      qty: typeof i?.qty === "number" && i.qty > 0 ? i.qty : 1,
+      price: cents(i?.price) ?? 0,
+      taxable: typeof i?.taxable === "boolean" ? i.taxable : null,
+    })),
+    tax: cents(j.tax) ?? 0,
+    tip: cents(j.tip) ?? 0,
+    discount: Math.abs(cents(j.discount) ?? 0),
+    total: cents(j.total),
+  };
+}
