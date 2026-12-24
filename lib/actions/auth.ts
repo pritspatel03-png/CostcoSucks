@@ -1,4 +1,5 @@
 "use server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getProfile, UserError } from "../auth";
 import { SITE_URL } from "../config";
@@ -48,7 +49,14 @@ export async function confirmLink(_: Result, f: FormData) {
 }
 
 export async function signOut() {
-  await (await db()).auth.signOut();
+  const client = await db();
+  // This device stops getting this person's notifications.
+  const jar = await cookies();
+  const endpoint = jar.get("push")?.value;
+  const { data } = await client.auth.getUser();
+  if (endpoint && data.user) await admin().from("push_subscriptions").delete().eq("endpoint", endpoint).eq("user_id", data.user.id);
+  jar.delete("push");
+  await client.auth.signOut();
   redirect("/login");
 }
 

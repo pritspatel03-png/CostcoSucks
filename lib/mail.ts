@@ -2,6 +2,7 @@ import "server-only";
 import nodemailer from "nodemailer";
 import { after } from "next/server";
 import { SITE_URL } from "./config";
+import { sendPush } from "./push";
 import { admin } from "./supabase/server";
 
 // Any SMTP works. Gmail + an app password is free and reaches any address without owning a domain.
@@ -20,15 +21,16 @@ export async function sendMail(to: string, subject: string, body: string): Promi
   }
 }
 
-/** Sends after the response, respecting each person's toggle and the site switch. */
-export function notify(userIds: string[], kind: "added" | "expense" | "edited" | "settled" | "weekly", subject: string, body: string) {
+/** Emails and pushes after the response, respecting each person's toggles. The site switch is for email only. */
+export function notify(userIds: string[], kind: "added" | "expense" | "edited" | "settled" | "weekly", subject: string, body: string, url = "/home") {
   after(async () => {
+    if (!userIds.length) return;
     const sb = admin();
+    const { data } = await sb.from("profiles").select("id, email, notify").in("id", userIds).eq("active", true);
+    const wanted = (data ?? []).filter((p) => p.notify?.[kind] !== false);
+    await sendPush(wanted.map((p) => p.id), { title: subject, body, url });
     const { data: s } = await sb.from("site_settings").select("email_enabled").single();
-    if (!s?.email_enabled || !userIds.length) return;
-    const { data } = await sb.from("profiles").select("email, notify").in("id", userIds).eq("active", true);
-    for (const p of data ?? []) {
-      if (p.notify?.[kind] !== false) await sendMail(p.email, subject, `${body}\n\n${SITE_URL}\nChange email settings in Profile.`);
-    }
+    if (!s?.email_enabled) return;
+    for (const p of wanted) await sendMail(p.email, subject, `${body}\n\n${SITE_URL}${url}\nChange notification settings in Profile.`);
   });
 }

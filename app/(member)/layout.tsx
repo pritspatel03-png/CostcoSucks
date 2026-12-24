@@ -1,3 +1,4 @@
+import { PushSync } from "@/components/push-toggle";
 import { TabBar } from "@/components/tab-bar";
 import { Transition } from "@/components/transition";
 
@@ -9,6 +10,7 @@ export default function MemberLayout({ children }: { children: React.ReactNode }
         <Transition>{children}</Transition>
       </div>
       <TabBar />
+      <PushSync />
     </>
   );
 }

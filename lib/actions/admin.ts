@@ -104,6 +104,7 @@ export async function deleteUser(_: Result, f: FormData) {
     }));
     must(await sb.from("profiles").update({ name: "Deleted user", email: gone, active: false, platform_role: "member" }).eq("id", userId));
     must(await sb.from("group_members").update({ status: "removed", role: "member" }).eq("user_id", userId));
+    await sb.from("push_subscriptions").delete().eq("user_id", userId);
     revalidatePath("/admin", "layout");
     return { ok: "Deleted. Past bills keep their amounts." };
   });

@@ -46,7 +46,7 @@ export async function saveExpense(input: ExpenseInput, fromAdmin = false): Promi
     const others = payload.shares.map((s) => s.user).filter((u) => u !== me.id);
     notify(others, input.id ? "edited" : "expense",
       `${me.name} ${input.id ? "changed" : "added"} ${payload.store}`,
-      `${payload.store}, ${money(payload.total, g.currency)} in ${g.name}.`);
+      `${payload.store}, ${money(payload.total, g.currency)} in ${g.name}.`, `/expenses/${id}`);
     revalidatePath("/", "layout");
     redirect(fromAdmin && me.platform_role === "admin" ? `/admin/bills/${id}?saved=1` : `/expenses/${id}`);
   });
@@ -95,7 +95,7 @@ export async function recordSettlement(_: Result, f: FormData) {
       must(await sb.from("expenses").update({ settled_locked: true }).eq("group_id", groupId).is("deleted_at", null));
     }
     const g = must(await sb.from("groups").select("name, currency").eq("id", groupId).single());
-    notify([from, to].filter((u) => u !== me.id), "settled", `Payment recorded in ${g.name}`, `${money(cents, g.currency)} was recorded as paid.`);
+    notify([from, to].filter((u) => u !== me.id), "settled", `Payment recorded in ${g.name}`, `${money(cents, g.currency)} was recorded as paid.`, "/settle");
     revalidatePath("/", "layout");
     return { ok: `Recorded ${money(cents, g.currency)}.` };
   });

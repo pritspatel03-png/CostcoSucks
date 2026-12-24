@@ -9,7 +9,7 @@ Next.js, Supabase (database, sign-in, photo storage), Gemini (reads receipts), a
 
 ### 1. Supabase
 1. Create a free project at supabase.com.
-2. SQL Editor: paste all of `supabase/migrations/0001_init.sql` and run it once. Then do the same with `supabase/migrations/0002_purchase_time.sql`.
+2. SQL Editor: paste all of `supabase/migrations/0001_init.sql` and run it once. Then do the same with `supabase/migrations/0002_purchase_time.sql`, and `0003_push.sql` for phone notifications.
 3. Authentication -> Sign In / Providers: **turn off "Allow new users to sign up"**. People join by invite only.
 4. Authentication -> Users -> Add user: your email and a password, with "Auto confirm".
 5. SQL Editor, to make yourself the one platform admin:
