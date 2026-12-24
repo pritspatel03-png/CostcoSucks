@@ -85,7 +85,7 @@ export default async function ExpenseDetail({ params }: { params: Promise<{ id: 
         <div className="space-y-3">
           <Link href={`/expenses/${e.id}/edit`} className="btn w-full">Edit bill</Link>
           <Form action={deleteExpense} confirmText={`Delete ${e.store}? Balances will change.`}>
-            <input type="hidden" name="expenseId" value={e.id} /><button className="link">Delete bill</button></Form>
+            <input type="hidden" name="expenseId" value={e.id} /><button className="btn w-full">Delete bill</button></Form>
         </div>
       )}
     </Screen>

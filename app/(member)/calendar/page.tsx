@@ -79,7 +79,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
         </div>
       </div>
       {day && (
-        <Section title={`${dateLabel(day)}, ${money(perDay.get(day) ?? 0, currency)}`}>
+        <Section title={`${dateLabel(day)}, ${money(perDay.get(day) ?? 0, currency)}${picked.length > 1 ? ` from ${picked.length} bills` : ""}`}>
           <div className="rows">
             {picked.map((e) => <ExpenseRow key={e.id} id={e.id} store={e.store} date={e.expense_date} total={e.expense_shares[0].share_cents} currency={currency}
               note={[e.purchase_time && clock(e.purchase_time), `${e.expense_payments.map((x) => x.profiles?.name ?? "Former member").join(" and ")} paid`,

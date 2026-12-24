@@ -16,3 +16,4 @@ export const HomeIcon = () => <Icon><path d="M4 10.5 12 4l8 6.5V20H4z" {...soft}
 export const CalendarIcon = () => <Icon><rect x="4" y="5.500" width="16" height="15" rx="3" /><path d="M4 10.500h16M8.500 3v4M15.500 3v4" /><rect x="13" y="13.500" width="4" height="4" rx="1" {...soft} /></Icon>;
 export const StatsIcon = () => <Icon><path d="M5 20v-6h3.500v6M10.300 20V4h3.500v16M15.500 20v-10H19v10" {...soft} /><path d="M3 20h18" /></Icon>;
 export const ProfileIcon = () => <Icon><circle cx="12" cy="8.500" r="4" {...soft} /><path d="M4.500 20.500c0-4 3.400-6 7.500-6s7.500 2 7.500 6" /></Icon>;
+export const MoneyIcon = () => <Icon><circle cx="12" cy="12" r="8.500" {...soft} /><path d="M14.500 9.500c-.5-1-1.500-1.500-2.500-1.500-1.400 0-2.500.8-2.500 2s1.100 1.700 2.500 2 2.500.8 2.500 2-1.100 2-2.500 2c-1 0-2-.5-2.500-1.500M12 6.500V8M12 16v1.500" /></Icon>;

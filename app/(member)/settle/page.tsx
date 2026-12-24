@@ -17,19 +17,36 @@ export default async function Settle() {
   const history = groups.length
     ? must(await (await db()).from("settlements").select("*").in("group_id", groups.map((g) => g.id)).order("created_at", { ascending: false }).limit(20))
     : [];
-  const open = info.filter((i) => i.debts.length);
+  const all = info.flatMap(({ g, who, manage, debts }) => debts.map((d) => ({ g, who, manage, d })));
+  const sides = [
+    ["Owes you", all.filter((x) => x.d.to === me.id)],
+    ["You owe", all.filter((x) => x.d.from === me.id)],
+    ["Between others", all.filter((x) => x.d.to !== me.id && x.d.from !== me.id)],
+  ] as const;
+  // Never add different currencies together.
+  const total = (list: typeof all) => [...new Set(list.map((x) => x.g.currency))]
+    .map((c) => money(list.filter((x) => x.g.currency === c).reduce((a, x) => a + x.d.cents, 0), c)).join(" + ") || money(0, "CAD");
 
   return (
-    <Screen title="Settle up" back="/home" lead={open.length ? "The fewest payments that make everyone square." : "Everyone is square."}>
-      {open.map(({ g, who, manage, debts }) => (
-        <Section key={g.id} title={g.name}>
+    <Screen title="Money" back="/home" lead={all.length ? "Worked out as the fewest payments that make everyone square." : "Everyone is square."}>
+      <dl className="grid grid-cols-2 gap-3">
+        {sides.slice(0, 2).map(([title, list]) => (
+          <div key={title} className="rounded-3xl bg-raise p-4">
+            <dt className="text-soft">{title === "You owe" ? "You owe" : "You're owed"}</dt>
+            <dd className="figure mt-1 break-words text-3xl">{total(list)}</dd>
+          </div>
+        ))}
+      </dl>
+      {sides.filter(([, list]) => list.length).map(([title, list]) => (
+        <Section key={title} title={title}>
           <div className="space-y-3">
-            {debts.map((d) => {
+            {list.map(({ g, who, manage, d }) => {
               const mine = d.from === me.id || d.to === me.id;
               return (
-                <div key={d.from + d.to} className="rounded-3xl bg-raise p-5">
+                <div key={g.id + d.from + d.to} className="rounded-3xl bg-raise p-5">
                   <div className="flex items-center gap-2"><Avatar name={who(d.from)} /><span className="min-w-0 font-semibold">{d.from === me.id ? "You pay" : `${who(d.from)} pays`} {d.to === me.id ? "you" : who(d.to)}</span></div>
                   <p className="figure mt-3 text-5xl">{money(d.cents, g.currency)}</p>
+                  <p className="text-sm text-soft">{g.name}</p>
                   {(mine || manage) && (
                     <details className="mt-2">
                       <summary className="link">Record a payment</summary>

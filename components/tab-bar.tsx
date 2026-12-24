@@ -1,16 +1,16 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarIcon, HomeIcon, ProfileIcon, StatsIcon } from "./icons";
+import { CalendarIcon, HomeIcon, MoneyIcon, ProfileIcon, StatsIcon } from "./icons";
 import { LinkSpinner } from "./pending";
 
-const tabs = [["/home", "Home", HomeIcon], ["/calendar", "Calendar", CalendarIcon], ["/stats", "Stats", StatsIcon], ["/profile", "Profile", ProfileIcon]] as const;
+const tabs = [["/home", "Home", HomeIcon], ["/settle", "Money", MoneyIcon], ["/calendar", "Calendar", CalendarIcon], ["/stats", "Stats", StatsIcon], ["/profile", "Profile", ProfileIcon]] as const;
 
 export function TabBar() {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto grid max-w-md grid-cols-4 sm:max-w-lg">
+      <div className="mx-auto grid max-w-md grid-cols-5 sm:max-w-lg">
         {tabs.map(([href, text, Icon]) => {
           const on = path === href;
           return (

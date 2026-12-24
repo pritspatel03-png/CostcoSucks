@@ -44,7 +44,7 @@ export default async function Home() {
 
       <div className="mt-8 grid grid-cols-2 gap-3">
         <Link href="/expenses/new" className="btn">Add expense</Link>
-        <Link href="/settle" className="btn btn-line">Settle up</Link>
+        <Link href="/settle" className="btn btn-line">Who owes who</Link>
       </div>
 
       <div className="mt-12 space-y-10">
